@@ -414,3 +414,16 @@ arena and playground rules re-theme without a rewrite; chart series named
 after a product read `--c-reflex` / `--c-instinct` / `--c-rethink`. Rules:
 `riir-ai/.docs/13_web_family/design_guide.md` (390 px never scrolls sideways;
 no "seal" vocabulary — "lock/locked").
+
+## Citation
+
+If you use reflex-site in your work, cite it:
+
+```bibtex
+@misc{reflex-site-2026,
+    author={RIIR AI},
+    title={{reflex-site}},
+    year={2026},
+    howpublished={\url{https://github.com/riir-ai/reflex-site}},
+}
+```
