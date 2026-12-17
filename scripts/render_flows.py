@@ -189,6 +189,11 @@ SOURCES = (
     # section's companion) — same no-JS worker posture as the hero: both
     # shapes mirrored into kat-service/src/assets, include_str!'d, CSS swap
     Source(refine_root, ".docs/01_orientation/role_flows.md", {}, site=kat_service_src),
+    # the BytePatch research figures (riir-ai pixel_rgb_bytepatch candidate):
+    # rethink #bytepatch (static storefront) and refine #bytepatch (no-JS worker,
+    # both shapes inlined + CSS swap, the umbrella convention)
+    Source(rethink_root, ".docs/10_bytepatch/bytepatch_escalation_check.md", {}, site=rethink_site),
+    Source(refine_root, ".docs/13_bytepatch/bytepatch_rule_recovery.md", {}, site=kat_service_src),
     # the Jev-vs-Reflex comparison (F8): SITE-LOCAL — reflex-site owns the
     # source (it compares an external product with ours; no sibling home)
     Source(reflex_site, "docs/flows/jev_vs_reflex_flow.md", {}),
