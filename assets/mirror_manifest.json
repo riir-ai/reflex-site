@@ -156,7 +156,7 @@
       "repo": "riir-rethink",
       "src": ".docs/05_resources/model_classes_flow_m.svg",
       "dst": "assets/model_classes_flow_m.svg",
-      "sha256": "606edad6f14b09447cfb7c57f89d4dcf1c02824f3adab107fe15cbcd3a6c9713"
+      "sha256": "31be79e7db2202850acf44d1bb9f5afdfe4face1fd6959b267080c64924efcb4"
     },
     {
       "repo": "riir-rethink",
@@ -186,7 +186,7 @@
       "repo": "riir-reflexer",
       "src": ".docs/06_resources/reflexer_relation_flow_m.svg",
       "dst": "assets/reflexer_relation_flow_m.svg",
-      "sha256": "3d53f937b94de38f7cc713c8a0ee9ad9dae7aa8da1090732f640488cb5c705ee"
+      "sha256": "852c86fc503465ef511881c5d32451815bc8f8cc7aa96494d009a34ca51a0db3"
     },
     {
       "repo": "riir-reflexer",

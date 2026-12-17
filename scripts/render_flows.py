@@ -907,7 +907,7 @@ def render_desktop(doc: dict, sid: str) -> str:
 
 # ── the 390 px card list (laid out at 340 units = 1:1 on a phone column) ───
 
-M = dict(W=340, x=4, w=332, pad=18, kicker=12, title=15.5, body=13, body_lh=18, mono=12, gap=40, r=11, min_font=11)
+M = dict(W=340, x=4, w=332, pad=18, kicker=12, title=15.5, body=13, body_lh=18, mono=12, gap=40, note_lh=16, r=11, min_font=11)
 
 
 def render_mobile(doc: dict, sid: str) -> str:
@@ -941,26 +941,35 @@ def render_mobile(doc: dict, sid: str) -> str:
             g = []
             x = M["x"] + 40
             direct = [e for e in incoming if e["from"] == prev["id"]]
+            notes = [e for e in incoming if not (direct and e["from"] == prev["id"])]
+            # Every label in this gap gets its OWN line — a labelled direct edge
+            # plus merge notes (or several notes) once drew at one y and
+            # overprinted each other; the gap grows one text line per extra label.
+            texts = ([direct[0]["label"]] if direct and direct[0].get("label") else []) + [
+                f"↳ from {by_id[e['from']]['n']}" + (f" · {e['label']}" if e.get("label") else "") for e in notes]
+            gap = M["gap"] + max(0, len(texts) - 1) * M["note_lh"]
+            ty0 = y + gap / 2 + 4 - (len(texts) - 1) * M["note_lh"] / 2
+            ti = 0
             if direct:
                 e = direct[0]
-                g.append(f'<g data-edge="{esc(e["from"])}->{esc(e["to"])}"><path class="e" d="M{fmt(x)},{fmt(y)} V{fmt(y + M["gap"])}" '
+                g.append(f'<g data-edge="{esc(e["from"])}->{esc(e["to"])}"><path class="e" d="M{fmt(x)},{fmt(y)} V{fmt(y + gap)}" '
                          f'stroke="{EDGE}" marker-end="url(#{sid}-a0)"/>')
                 if e.get("label"):
                     if text_w(e["label"], "mono", M["mono"]) > M["W"] - x - 18:
                         raise FlowError(f"edge {by_id[e['from']]['n']}->{s['n']}: label too wide for the card list")
-                    g.append(f'<text class="el" x="{fmt(x + 12)}" y="{fmt(y + M["gap"] / 2 + 4)}">{esc(e["label"])}</text>')
+                    g.append(f'<text class="el" x="{fmt(x + 12)}" y="{fmt(ty0)}">{esc(e["label"])}</text>')
+                    ti = 1
                 g.append("</g>")
-            for e in incoming:
-                if e["from"] == (prev["id"] if direct else None):
-                    continue
-                note = f"↳ from {by_id[e['from']]['n']}" + (f" · {e['label']}" if e.get("label") else "")
+            for e in notes:
+                note = texts[ti]
                 if text_w(note, "mono", M["mono"]) > M["W"] - x - 18:
                     raise FlowError(f"step {s['n']}: incoming note {note!r} too wide for the card list")
-                g.append(f'<g data-edge="{esc(e["from"])}->{esc(e["to"])}"><path class="e" d="M{fmt(x)},{fmt(y + 6)} V{fmt(y + M["gap"] - 6)}" '
+                g.append(f'<g data-edge="{esc(e["from"])}->{esc(e["to"])}"><path class="e" d="M{fmt(x)},{fmt(y + 6)} V{fmt(y + gap - 6)}" '
                          f'stroke="{EDGE}" stroke-dasharray="3 4"/>'
-                         f'<text class="el" x="{fmt(x + 12)}" y="{fmt(y + M["gap"] / 2 + 4)}">{esc(note)}</text></g>')
+                         f'<text class="el" x="{fmt(x + 12)}" y="{fmt(ty0 + ti * M["note_lh"])}">{esc(note)}</text></g>')
+                ti += 1
             out += g
-            y += M["gap"]
+            y += gap
         top = y
         rows = []
         kick = kicker(s, with_note or not inline_all)
@@ -1325,6 +1334,18 @@ def selftest() -> int:
             sizes += [float(x) for x in re.findall(r'font-size="([\d.]+)"', svg)]
             assert sizes and min(sizes) >= M["min_font"], f"label sizes {sorted(set(sizes))}"
         arm("_m.svg: no text below 11 units at 340 wide", mobile_floor)
+
+        def gap_labels_stack():
+            # step 4 takes a LABELLED direct edge from 3b.2 plus the merge note
+            # from 3a — two labels in one gap must sit on two lines
+            src = _ST_BASE.replace('from = "meter"; to = "check"\n', 'from = "meter"; to = "check"; label = "done"\n', 1)
+            assert src != _ST_BASE, "fixture anchor moved"
+            svg = render_block(load_flow(src), "t_flow", site)["t_flow_m.svg"]
+            pos = re.findall(r'<text class="el" x="([\d.]+)" y="([\d.]+)">', svg)
+            assert ">done<" in svg and "↳ from 3a" in svg, "both labels drawn"
+            dup = {p_ for p_ in pos if pos.count(p_) > 1}
+            assert not dup, f"labels overprint at {sorted(dup)}"
+        arm("_m.svg: a gap's labels stack, never overprint", gap_labels_stack)
 
         _ST_STACK = """
 file = "t_stack.svg"; title = "Stack"; accent = "refine"

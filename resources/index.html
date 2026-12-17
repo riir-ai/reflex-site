@@ -803,7 +803,7 @@
 
     <figure class="figure scrolls" data-walk="/assets/reflexer_relation_flow.svg">
       <picture>
-        <source media="(max-width: 720px)" srcset="/assets/reflexer_relation_flow_m.svg" type="image/svg+xml" width="340" height="1046">
+        <source media="(max-width: 720px)" srcset="/assets/reflexer_relation_flow_m.svg" type="image/svg+xml" width="340" height="1062">
         <img style="--minw:1062px" src="/assets/reflexer_relation_flow.svg" width="1462" height="546"
           alt="The Reflex and Reflexer relation, numbered along the path in three lanes. 1 the request — a state plus typed questions, choice, score or yes-no, on the shared wire. 2a a text question runs Reflex: 3a your corpus answers, or the engine abstains. 2b a game turn runs Reflexer — the board, the piece, the bag: 3b one frozen-genome search scores every board a move can lead to. Both merge into 4 the shared envelope — one typed answer per question, or an abstain. 5 the vessel swaps the genome whole — a different rulebook, never a blend."
           loading="lazy">
@@ -1378,7 +1378,7 @@
 
     <figure class="gf-fig">
       <picture>
-        <source media="(max-width: 720px)" srcset="/assets/model_classes_flow_m.svg" width="340" height="1644">
+        <source media="(max-width: 720px)" srcset="/assets/model_classes_flow_m.svg" width="340" height="1676">
         <img src="/assets/model_classes_flow.svg" width="1462" height="546" loading="lazy"
           alt="Three ways a typed question becomes an answer, in three lanes. Modelless, on your machine: the words are hashed into counts, each option scored with a sigmoid against your corpus — microseconds, and it can abstain. Encoder, on our GPU hosts: one forward pass reads the question and every option together, every token attends both directions, and a small trained head turns the encoder's reading into one score per option — the BERT class. Autoregressive, the chatbot shape: read the prompt once, predict the next token under a causal mask, append and repeat in a loop, then parse the free text back into the typed answer. All three lanes end at one typed answer per question, with probabilities and confidence — or an honest abstain.">
       </picture>
