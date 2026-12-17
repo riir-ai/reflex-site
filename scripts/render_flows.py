@@ -455,8 +455,8 @@ def validate(doc: dict, site: Path | None) -> list:
         for side_key in ("exit", "enter"):
             if side_key in e and e[side_key] not in SIDES:
                 errs.append(f"edge {f}->{t}: {side_key} must be one of n/s/e/w")
-        if e.get("via") not in (None, "gutter"):
-            errs.append(f"edge {f}->{t}: via must be \"gutter\"")
+        if e.get("via") not in (None, "gutter", "below"):
+            errs.append(f"edge {f}->{t}: via must be \"gutter\" or \"below\"")
         pf, pt = parse_n(str(by_id[f].get("n"))), parse_n(str(by_id[t].get("n")))
         if not pf or not pt:
             continue
@@ -612,7 +612,7 @@ def markers(sid: str, colors: list) -> str:
 # every label is ≥ 13 units (≥ 11 px rendered, §6).
 
 D = dict(card_w=230, pitch=294, x0=30, card_h=108, head=42, foot=16, tag=30, lane_gap=12, top=12,
-         stack_gap=24,
+         stack_gap=24, below=28,
          title=16, body=13.5, body_lh=19, mono=13, lane=13, badge=13, r=12, pad=16, aside_lines=4)
 
 
@@ -643,6 +643,8 @@ def render_desktop(doc: dict, sid: str) -> str:
         lane_y[lid], lane_h[lid] = y, h
         y += h + D["lane_gap"]
     H = y - D["lane_gap"] + D["top"]
+    if any(e.get("via") == "below" for e in doc.get("edge", [])):
+        H += D["below"]  # the under-lane channel
     color = {ln["id"]: LANE_COLORS[ln["color"]] for ln in lanes}
     box = {}
     for s in steps:
@@ -650,7 +652,8 @@ def render_desktop(doc: dict, sid: str) -> str:
                            lane_y[s["lane"]] + D["head"] + row_y[(s["lane"], row_of[s["id"]])],
                            D["card_w"], D["card_h"])
     obstacles = []  # (Box, owner) — labels must avoid these
-    out_lanes, out_cards, out_edges = [], [], []
+    asides = []  # lane asides: routes must not cross their text either
+    out_lanes, out_cards, out_edges, out_heads = [], [], [], []
     inner = D["card_w"] - 2 * D["pad"]
 
     # lanes: band + mono caps label + note; the optional aside in an empty col 0
@@ -661,10 +664,17 @@ def render_desktop(doc: dict, sid: str) -> str:
         note = ln.get("note", "")
         out_lanes.append(
             f'<g data-lane="{esc(ln["id"])}"><rect x="10" y="{fmt(ly)}" width="{fmt(W - 20)}" height="{fmt(lane_h[ln["id"]])}" rx="16" '
-            f'fill="{c}" fill-opacity=".06" stroke="{c}" stroke-opacity=".4"/>'
-            f'<text x="30" y="{fmt(ly + 25)}"><tspan class="lh" fill="{c}">{esc(label)}</tspan>'
-            + (f'<tspan class="ln" dx="12">{esc(note)}</tspan>' if note else "") + "</text></g>")
+            f'fill="{c}" fill-opacity=".06" stroke="{c}" stroke-opacity=".4"/></g>')
+        # the header text rides ABOVE the edges, haloed like an edge label: a
+        # line dropping into this lane passes UNDER the words, never through
+        out_heads.append(
+            f'<text data-lane-head="{esc(ln["id"])}" x="30" y="{fmt(ly + 25)}"><tspan class="lh" fill="{c}">{esc(label)}</tspan>'
+            + (f'<tspan class="ln" dx="12">{esc(note)}</tspan>' if note else "") + "</text>")
         obstacles.append(Box(30, ly + 10, lw + 12 + text_w(note, "sans", D["body"]), 20))
+        # the band's top + bottom borders: a label straddling one shows the
+        # border line between its glyphs (reads as a strikethrough)
+        for by_ in (ly, ly + lane_h[ln["id"]]):
+            obstacles.append(Box(10, by_ - 3, W - 20, 6))
         if ln.get("aside") and not any(s["lane"] == ln["id"] and s["col"] == 0 for s in steps):
             ax, ay = D["x0"], ly + D["head"] + 18
             parts = []
@@ -679,7 +689,9 @@ def render_desktop(doc: dict, sid: str) -> str:
             for i, line in enumerate(lines):
                 parts.append(f'<text x="{fmt(ax)}" y="{fmt(ay + i * D["body_lh"])}" class="d">{esc(line)}</text>')
             out_lanes.append(f'<g data-aside="{esc(ln["id"])}">' + "".join(parts) + "</g>")
-            obstacles.append(Box(ax, ly + D["head"], D["card_w"], D["card_h"]))
+            abox = Box(ax, ly + D["head"], D["card_w"], ay + (len(lines) - 1) * D["body_lh"] + 6 - (ly + D["head"]))
+            obstacles.append(abox)
+            asides.append(abox)
 
     # cards
     for s in steps:
@@ -706,7 +718,8 @@ def render_desktop(doc: dict, sid: str) -> str:
             if tw > b.w:
                 raise FlowError(f"step {s['n']}: tag wider than the card")
             tx0 = b.x + (b.w - tw) / 2
-            tag = (f'<rect x="{fmt(tx0)}" y="{fmt(b.b + 6)}" width="{fmt(tw)}" height="22" rx="11" fill="{tc}" fill-opacity=".12" '
+            tag = (f'<rect x="{fmt(tx0)}" y="{fmt(b.b + 6)}" width="{fmt(tw)}" height="22" rx="11" fill="{TOKENS["bg-2"]}"/>'
+                   f'<rect x="{fmt(tx0)}" y="{fmt(b.b + 6)}" width="{fmt(tw)}" height="22" rx="11" fill="{tc}" fill-opacity=".12" '
                    f'stroke="{tc}" stroke-opacity=".55"/><text x="{fmt(b.x + b.w / 2)}" y="{fmt(b.b + 21.5)}" text-anchor="middle" '
                    f'class="s" fill="{tc}">{esc(s["tag"]["text"])}</text>')
             obstacles.append(Box(tx0, b.b + 6, tw, 22))
@@ -723,7 +736,8 @@ def render_desktop(doc: dict, sid: str) -> str:
     cards = list(box.values())
 
     def between(p, q, skip):
-        return any(seg_hits(p, q, bx) for k, bx in box.items() if k not in skip)
+        return (any(seg_hits(p, q, bx) for k, bx in box.items() if k not in skip)
+                or any(seg_hits(p, q, ab) for ab in asides))
 
     plan = []  # (edge, kind, exit side, enter side)
     for e in edges:
@@ -735,6 +749,8 @@ def render_desktop(doc: dict, sid: str) -> str:
         below = T.y + T.h / 2 > A.y + A.h / 2  # geometry, not lane order: a cell may stack rows
         if e.get("via") == "gutter":
             plan.append((e, "gutter", "w", "w"))
+        elif e.get("via") == "below":
+            plan.append((e, "below", "s", "w"))
         elif e.get("exit") or e.get("enter"):
             plan.append((e, "auto", e.get("exit"), e.get("enter")))
         elif a["col"] == t["col"] and (la != lt or row_of[a["id"]] != row_of[t["id"]]):
@@ -840,9 +856,22 @@ def render_desktop(doc: dict, sid: str) -> str:
             else:
                 xx = p0[0] if ka >= kt else p1[0]
                 pts = [(xx, p0[1]), (xx, p1[1])]
-        elif kind == "gutter":
-            gx = min(A.x, T.x) - (D["pitch"] - D["card_w"]) / 2
-            pts = [p0, (gx, p0[1]), (gx, p1[1]), p1]
+        elif kind in ("gutter", "below"):
+            # col 0 has no inter-column gap on its left: the gutter runs in the
+            # strip between the band border (x=10) and the cards (x0) — the
+            # old `card.x - 32` put it at x=-2, off-canvas (clipped)
+            gx = max(min(A.x, T.x) - (D["pitch"] - D["card_w"]) / 2, (10 + D["x0"]) / 2)
+            if kind == "below":  # down out of A, under every lane, up the gutter
+                pts = [p0, (p0[0], H - D["top"] - D["below"] / 2), (gx, H - D["top"] - D["below"] / 2), (gx, p1[1]), p1]
+            else:
+                pts = [p0, (gx, p0[1]), (gx, p1[1]), p1]
+            segs_ = list(zip(pts, pts[1:]))
+            for j_, (q0, q1) in enumerate(segs_):
+                # only the leg touching a card may skip it: a gutter leg that
+                # runs back THROUGH its own target is still a crossing
+                own = ({a["id"]} if j_ == 0 else set()) | ({t["id"]} if j_ == len(segs_) - 1 else set())
+                if between(q0, q1, own):
+                    raise FlowError(f"edge {a['n']}->{t['n']}: the {kind} route crosses a card or aside — try via = \"below\" or set exit/enter")
         else:  # bend (or explicit sides): one corner
             if xs in ("e", "w"):
                 pts = [p0, (p1[0], p0[1]), p1]
@@ -887,8 +916,8 @@ def render_desktop(doc: dict, sid: str) -> str:
         out_edges.append(f'<g data-edge="{esc(e["from"])}->{esc(e["to"])}"><path class="{cls}" d="{d}" '
                          f'stroke="{c}" marker-end="{mk}"/>{lab}</g>')
 
-    style = (f"#{sid} .lh{{font:700 {D['lane']}px {MONO};letter-spacing:.08em}}"
-             f"#{sid} .ln{{font:400 {D['body']}px {SANS};fill:{TOKENS['muted']}}}"
+    style = (f"#{sid} .lh{{font:700 {D['lane']}px {MONO};letter-spacing:.08em;paint-order:stroke;stroke:{TOKENS['bg-2']};stroke-width:4px;stroke-linejoin:round}}"
+             f"#{sid} .ln{{font:400 {D['body']}px {SANS};fill:{TOKENS['muted']};paint-order:stroke;stroke:{TOKENS['bg-2']};stroke-width:4px;stroke-linejoin:round}}"
              f"#{sid} .at{{font:600 {D['body']}px {SANS};fill:{TOKENS['text-2']}}}"
              f"#{sid} .t{{font:700 {D['title']}px {SANS};fill:{TOKENS['text']}}}"
              f"#{sid} .d{{font:400 {D['body']}px {SANS};fill:{TOKENS['text-2']}}}"
@@ -900,7 +929,7 @@ def render_desktop(doc: dict, sid: str) -> str:
              f"#{sid} .eb{{fill:none;stroke-width:2}}")
     parts = svg_open(sid, W, H, doc["title"], gen_desc(doc), style, markers(sid, [EDGE] + back_colors))
     parts.append(f'<rect width="{fmt(W)}" height="{fmt(H)}" rx="14" fill="{TOKENS["bg-2"]}"/>')
-    parts += out_lanes + out_edges + out_cards
+    parts += out_lanes + out_edges + out_heads + out_cards
     parts.append("</svg>")
     return "\n".join(parts) + "\n"
 
@@ -1346,6 +1375,31 @@ def selftest() -> int:
             dup = {p_ for p_ in pos if pos.count(p_) > 1}
             assert not dup, f"labels overprint at {sorted(dup)}"
         arm("_m.svg: a gap's labels stack, never overprint", gap_labels_stack)
+
+        def gutter_refuses_a_card():
+            # 3b.2 -> 3b.1 by the gutter runs left THROUGH 3b.1 (same row)
+            src = _ST_BASE.replace('from = "meter"; to = "head"; back = true', 'from = "meter"; to = "head"; back = true; via = "gutter"', 1)
+            assert src != _ST_BASE, "fixture anchor moved"
+            try:
+                render_block(load_flow(src), "t_flow", site)
+            except FlowError as e:
+                assert "crosses a card" in str(e), e
+                return
+            raise AssertionError("a gutter route through a card rendered")
+        arm("refuse: a gutter route that crosses a card", gutter_refuses_a_card)
+
+        def below_loop_stays_on_canvas():
+            # a long loop 4 -> 1 (col 0): down, under every lane, up the left strip
+            src = _ST_BASE + '[[edge]]\nfrom = "check"; to = "ask"; back = true; via = "below"\n'
+            svg = render_block(load_flow(src), "t_flow", site)["t_flow.svg"]
+            d = re.search(r'data-edge="check->ask"><path class="eb" d="M([^"]+)"', svg).group(1)
+            pts = [tuple(map(float, q.split(","))) for q in d.split()]
+            assert min(x for x, _ in pts) >= 10, f"off-canvas x in {pts}"
+            lanes_bottom = max(float(y) + float(h) for y, h in re.findall(r'<g data-lane="[^"]+"><rect x="10" y="([\d.]+)" width="[\d.]+" height="([\d.]+)"', svg))
+            assert max(y for _, y in pts) > lanes_bottom, "the loop must run UNDER every lane"
+            H = float(re.search(r'viewBox="0 0 [\d.]+ ([\d.]+)"', svg).group(1))
+            assert max(y for _, y in pts) < H, "channel inside the canvas"
+        arm("via = below: loop runs under the lanes, never off-canvas", below_loop_stays_on_canvas)
 
         _ST_STACK = """
 file = "t_stack.svg"; title = "Stack"; accent = "refine"

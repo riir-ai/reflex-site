@@ -6,7 +6,7 @@
       "repo": "riir-reflex",
       "src": ".docs/03_decision_flow/decision_flow.svg",
       "dst": "assets/decision_flow.svg",
-      "sha256": "8319ae1eee70eb6e418ed9ca30de125e0817b4f4bd77ad83491694a76b1496e7"
+      "sha256": "e2d897ce7f143d12be1debbbcf13c475a87a1254c70aa438c70b14cf891c4325"
     },
     {
       "repo": "riir-reflex",
@@ -42,7 +42,7 @@
       "repo": "riir-reflex",
       "src": ".docs/05_resources/reflex_dev_flow.svg",
       "dst": "assets/reflex_dev_flow.svg",
-      "sha256": "80c7a260f7fe63ec08e43ba13ba3fb6d9f3ba303b1ed6b3ca67cfcfec8538c08"
+      "sha256": "c840faac2a2e864b6f4581db1ed5557eb20e36f01863b2294a33d6e351da1a3b"
     },
     {
       "repo": "riir-reflex",
@@ -60,7 +60,7 @@
       "repo": "riir-instinct",
       "src": ".docs/03_decision_flow/instinct_flow.svg",
       "dst": "assets/instinct_flow.svg",
-      "sha256": "065525b6da9901da4eea1e630a0939d3fb01eb083567ccce98e88cfc79ae36e2"
+      "sha256": "1dfa566df2d2d4a13203f285b7f84371d148f571f5941dbcf2ad1715f59b56d5"
     },
     {
       "repo": "riir-instinct",
@@ -90,7 +90,7 @@
       "repo": "riir-instinct",
       "src": ".docs/05_resources/instinct_dev_flow.svg",
       "dst": "assets/instinct_dev_flow.svg",
-      "sha256": "a18e8cbb640a55df35d4bdb798201ec959ed84f695dafe2e5027a09b019f9382"
+      "sha256": "d87033a268e1ffe97c8c49eb5fd9479e66ffc57a4fc015525a2012746b954f91"
     },
     {
       "repo": "riir-instinct",
@@ -108,7 +108,7 @@
       "repo": "riir-rethink",
       "src": ".docs/03_decision_flow/rethink_flow.svg",
       "dst": "assets/rethink_flow.svg",
-      "sha256": "2485da7f1dc08bb493faa1b1490b802e7a03f206b6659b1c2c462a400b85ad63"
+      "sha256": "7aba64c56987a0dcc03776038bbab5d99e01ed50d3d1530bb1c08f924388bd3b"
     },
     {
       "repo": "riir-rethink",
@@ -132,7 +132,7 @@
       "repo": "riir-rethink",
       "src": ".docs/05_resources/rethink_dev_flow.svg",
       "dst": "assets/rethink_dev_flow.svg",
-      "sha256": "8aa4e7be0c42c80a83c9e7761693244f811f913b5bbdfecd985e9cb85735cfbd"
+      "sha256": "dd4d35cd74645a5be68352e3344a7a79c5b7d3786411d8b587c14a8c8b3730dc"
     },
     {
       "repo": "riir-rethink",
@@ -150,7 +150,7 @@
       "repo": "riir-rethink",
       "src": ".docs/05_resources/model_classes_flow.svg",
       "dst": "assets/model_classes_flow.svg",
-      "sha256": "63430548159b9690dc8c5c7fac0ff3ead8800945de3b51530f61f71c24f5ed7f"
+      "sha256": "895af4fa1bd9f41649c07e065b0735bbae955d4951c5fa6778387b875699bdf4"
     },
     {
       "repo": "riir-rethink",
@@ -162,7 +162,7 @@
       "repo": "riir-rethink",
       "src": ".docs/05_resources/train_freeze_flow.svg",
       "dst": "assets/train_freeze_flow.svg",
-      "sha256": "519ac5e1ad9d586919570687004aa20cb5dd1b1e66c1c4dc74ee58d9cb302838"
+      "sha256": "f46a358f85ecba9b012965eb134249f0e1b7e92690b165d95f64fdbaee0734db"
     },
     {
       "repo": "riir-rethink",
@@ -180,7 +180,7 @@
       "repo": "riir-reflexer",
       "src": ".docs/06_resources/reflexer_relation_flow.svg",
       "dst": "assets/reflexer_relation_flow.svg",
-      "sha256": "f446afea58bf29c4bb6dda99f6d541ae20bdd320a80698c58018ffa43b0c5eec"
+      "sha256": "4bb18267e192a8e55ba07e94be3ebe0bc18c2131134e037d8af6e810a207ac62"
     },
     {
       "repo": "riir-reflexer",

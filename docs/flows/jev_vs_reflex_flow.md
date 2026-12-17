@@ -44,8 +44,6 @@ accent = "reflex"
 
 [[lane]]
 id = "jev"; label = "Jev · hosted model"; note = "their cloud · a network round-trip every decision"; color = "ai"
-aside_title = "Always answers"
-aside = "even when unsure — thresholding the probabilities is your job."
 [[lane]]
 id = "me";   label = "Your machine"; note = "local · free · private"; color = "reflex"
 aside_title = "Reflex runs here:"
