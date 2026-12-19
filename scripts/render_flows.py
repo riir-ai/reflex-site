@@ -222,6 +222,9 @@ STATUS = {
     "live": ("live", TOKENS["ok"], False),
     "test network": ("test network", TOKENS["info"], False),
     "testnet": ("test network", TOKENS["info"], False),
+    "tested": ("tested", TOKENS["info"], False),
+    "deferred": ("deferred", TOKENS["muted"], True),
+    "unproven": ("unproven", TOKENS["muted"], True),
     "planned": ("planned", TOKENS["muted"], True),
 }
 # Edges wear --faint, not §8.1's --line-2: on the --bg-2 figure ground a
@@ -424,7 +427,7 @@ def validate(doc: dict, site: Path | None) -> list:
         if not st.get("title") or not st.get("body"):
             errs.append(f"step {sid!r}: title and body are required")
         if st.get("status") not in STATUS:
-            errs.append(f"step {sid!r}: unknown status {st.get('status')!r} (live | test network | planned)")
+            errs.append(f"step {sid!r}: unknown status {st.get('status')!r} ({' | '.join(STATUS)})")
         tag = st.get("tag")
         if tag is not None and (not isinstance(tag, dict) or tag.get("color") not in LANE_COLORS or not tag.get("text")):
             errs.append(f"step {sid!r}: tag needs text + a lane colour")
@@ -1327,6 +1330,9 @@ def selftest() -> int:
             sub('id = "meter"; n = "3b.2"', 'id = "meter"; n = "3b.3"'), "3b.1 … 3b.K"))
         arm("refuse: merge into a lettered step", lambda: refused(
             sub('id = "check"; n = "4"', 'id = "check"; n = "4a"'), "merges"))
+        for label in ("tested", "deferred", "unproven"):
+            arm(f"accept: offline research status {label}", lambda label=label: _assert_eq(
+                errs_of(sub('status = "planned"', f'status = "{label}"')), []))
         arm("refuse: unknown status", lambda: refused(sub('status = "testnet"', 'status = "beta"'), "unknown status"))
         arm("refuse: unknown lane colour", lambda: refused(sub('color = "rethink"', 'color = "purple"'), "unknown lane colour"))
         arm("refuse: missing walk IN file", lambda: refused(sub('src = "data/in.json"', 'src = "data/nope.json"'), "file missing"))
