@@ -485,11 +485,26 @@ console.log(`[radar-fb] ${fbMarks} fallback triangle(s) rendered + disclosed (da
 // DATA-DERIVED, never hand-typed.
 const belowDots = (aHtml.match(/rd-dot-below/g) || []).length;
 let expectedBelowDots = 0;
-for (const ld of Object.values((d.areas || {}).lanes || {}))
+for (const ld of Object.values((d.areas || {}).lanes || {})) {
+  // BOTH radars draw hollow rings: the per-benchmark card at negative
+  // per_suite cc, AND the areas card at a negative area MEAN (the first
+  // lane with a negative area mean was cyborg@BMO — reflex Issue 148's
+  // decisions area; the walk that counted per_suite only under-counted
+  // and failed the render on honest data).
   for (const e of Object.values(ld.per_suite || {}))
     if (numOk(e.cc) && e.cc < 0) expectedBelowDots++;
+  for (const v of Object.values(ld.areas || {}))
+    if (numOk(v) && v < 0) expectedBelowDots++;
+}
 if (belowDots !== expectedBelowDots || expectedBelowDots < 1) {
-  console.error(`FAIL[cc-below]: expected ${expectedBelowDots} hollow below-chance rings (the published per_suite negatives), got ${belowDots}`);
+  console.error(`FAIL[cc-below]: expected ${expectedBelowDots} hollow below-chance rings (the published per_suite + area-mean negatives), got ${belowDots}`);
+  const ctxs = [];
+  for (const c of ctxs) console.error(`  ring: ${c}`);
+  const negs = [];
+  for (const [key, ld] of Object.entries((d.areas || {}).lanes || {}))
+    for (const [s, e] of Object.entries(ld.per_suite || {}))
+      if (numOk(e.cc) && e.cc < 0) negs.push(`${key}/${s}=${e.cc}`);
+  for (const n of negs) console.error(`  published: ${n}`);
   process.exit(1);
 }
 console.log(`[cc-below] ${belowDots} hollow below-chance ring(s) on the radar (data-derived)`);

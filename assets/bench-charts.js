@@ -119,6 +119,15 @@
     // bekko/clef/pplx slots). sizeFrom "family": the label names the
     // family AND size off the cell's model id (MODEL_FAMILIES).
     { key: "mammoth", label: "mammoth-1", color: "#ffb300", sizeFrom: "family", match: (l) => l.lane === "mammoth-1 (local)" },
+    // The cyborg comparison lanes (reflex Issue 148): the published
+    // interpretability-replacement checkpoints (Gemma Model Derivatives,
+    // MEASUREMENT-ONLY) + the intact-model reference column that rides
+    // every batch. Indigo slot — distinct from rust's blue and the Rethink
+    // violet under the relaxed-contrast disclosure (not ΔE-validated; the
+    // next palette pass re-checks all-pairs, same as the bekko/clef/pplx
+    // slots); the reference column wears warm gray beside clm's pale slate.
+    { key: "cyborg", label: "cyborg", color: "#8c9eff", match: (l) => l.lane === "cyborg (reference)" },
+    { key: "cyborg_plain", label: "gemma-270m", color: "#a1887f", match: (l) => l.lane === "gemma-270m (reference)" },
   ];
   const OTHER = { key: "other", label: "other", color: "#69718a" };
   const laneOf = (l) => LANES.find((x) => x.match(l)) || OTHER;
@@ -530,6 +539,8 @@
     if (s.gliner) out.push(s.gliner);
     if (s.bekko) out.push(s.bekko);
     if (s.agentjev) out.push(s.agentjev);
+    if (s.cyborg) out.push(s.cyborg);
+    if (s.cyborg_plain) out.push(s.cyborg_plain);
     if (s.openthai) out.push(s.openthai);
     if (s.paw) out.push(s.paw);
     if (s.paw_local) out.push(s.paw_local);
@@ -555,6 +566,8 @@
       if (hl.gliner) out.push([hl.gliner, host]);
       if (hl.bekko) out.push([hl.bekko, host]);
       if (hl.agentjev) out.push([hl.agentjev, host]);
+      if (hl.cyborg) out.push([hl.cyborg, host]);
+      if (hl.cyborg_plain) out.push([hl.cyborg_plain, host]);
       if (hl.openthai) out.push([hl.openthai, host]);
       if (hl.paw) out.push([hl.paw, host]);
       if (hl.paw_local) out.push([hl.paw_local, host]);
@@ -1304,6 +1317,7 @@
   const AREA_LANE_KEYS = {
     modelless: "katgpt", hybrid: "instinct", encoder: "instinct-encoder",
     laya: "rust", python: "python", clm: "clm", gliner: "gliner",
+    cyborg: "cyborg", cyborg_plain: "cyborg_plain",
     agentjev: "agentjev", openthai: "openthai", paw: "paw", paw_local: "paw",
   };
   // The block's lane key → filter palette key: the curated keys map

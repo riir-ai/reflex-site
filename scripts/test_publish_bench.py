@@ -2208,7 +2208,9 @@ def case_chance_digest_and_edition_pin():
     # code_fixtures — the chance table + "Decisions" area narrowed)
     # 2026-11-02 added the mammoth comparison lane (rethink 032 LOCAL-ONLY
     # teacher columns, bmo self-hosted)
-    assert pb.edition_basis_digest() == "ecec78302da15a9543639de432d49c41"
+    # 2026-12-23 added the cyborg comparison lane + the clean-Gemma
+    # reference column (reflex Issue 148, bench 219 — MEASUREMENT-ONLY)
+    assert pb.edition_basis_digest() == "998e559619003dc8158a6e74b9a890ce"
     # ledger shape: EDITION is the last key; digests pairwise distinct
     assert list(pb.EDITIONS)[-1] == pb.EDITION
     assert len(set(pb.EDITIONS.values())) == len(pb.EDITIONS)

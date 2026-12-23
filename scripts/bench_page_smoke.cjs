@@ -880,9 +880,9 @@ const server = http.createServer((req, res) => {
     for (const s of bench2.suites) {
       const ch = chanceOf(s.name);
       if (typeof ch !== "number") continue;
-      const slots = [s.modelless, ...Object.values(s.laya || {}), s.clm, s.gliner, s.agentjev, s.openthai, s.paw, s.paw_local, s.hybrid, s.encoder];
+      const slots = [s.modelless, ...Object.values(s.laya || {}), s.clm, s.gliner, s.agentjev, s.cyborg, s.cyborg_plain, s.openthai, s.paw, s.paw_local, s.hybrid, s.encoder];
       for (const hl of Object.values(s.extra_host_lanes || {}))
-        slots.push(hl.modelless, ...Object.values(hl.laya || {}), hl.clm, hl.gliner, hl.agentjev, hl.openthai, hl.paw, hl.paw_local, hl.hybrid, hl.encoder);
+        slots.push(hl.modelless, ...Object.values(hl.laya || {}), hl.clm, hl.gliner, hl.agentjev, hl.cyborg, hl.cyborg_plain, hl.openthai, hl.paw, hl.paw_local, hl.hybrid, hl.encoder);
       for (const l of slots) {
         const a = accOfCell(l);
         if (typeof a === "number" && (a - ch) / (1 - ch) < 0) negCells++;

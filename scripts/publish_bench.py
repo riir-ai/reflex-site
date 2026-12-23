@@ -240,6 +240,8 @@ LANE_DISPLAY = {
     "modelless": "KatGPT",
     "clm": "clm (reference)",
     "gliner": "gliner (reference)",
+    "cyborg": "cyborg (reference)",
+    "cyborg-plain": "gemma-270m (reference)",
     "agentjev": "agentjev (reference)",
     "bekko": "bekko (reference)",
     "hybrid": "Instinct",
@@ -500,6 +502,8 @@ def rename_lanes(d):
             + ([s["gliner"]] if s.get("gliner") else [])
             + ([s["bekko"]] if s.get("bekko") else [])
             + ([s["agentjev"]] if s.get("agentjev") else [])
+            + ([s["cyborg"]] if s.get("cyborg") else [])
+            + ([s["cyborg_plain"]] if s.get("cyborg_plain") else [])
             + ([s["hybrid"]] if s.get("hybrid") else [])
             + ([s["encoder"]] if s.get("encoder") else [])
             + ([s["paw"]] if s.get("paw") else [])
@@ -763,6 +767,8 @@ AREA_LANES = (
     ("laya", "laya (rust)", "rust"),
     ("python", "laya (python)", "python"),
     ("clm", "clm", "clm"),
+    ("cyborg", "cyborg (reference)", "cyborg"),
+    ("cyborg_plain", "gemma-270m (reference)", "cyborg-plain"),
     ("gliner", "gliner", "gliner"),
     ("bekko", "bekko", "bekko"),
     ("agentjev", "agentjev", "agentjev"),
@@ -793,6 +799,13 @@ LANE_KIND = {
     "laya": "encoder",
     "python": "encoder",
     "clm": "http-oracle",
+    # Issue 148: the published interpretability-replacement checkpoints
+    # (Gemma Model Derivatives) — trained WEIGHTS on the local CPU, not a
+    # hosted API row and not a fine-tune of our stack; MEASUREMENT-ONLY.
+    "cyborg": "weights-replacement",
+    # the intact model the engine runs beside every replacement — the
+    # baseline column, not a competitor
+    "cyborg_plain": "local-weights-serve",
     "gliner": "python-subprocess",
     "bekko": "python-subprocess",
     "agentjev": "http-oracle",
@@ -852,6 +865,20 @@ LANE_TIMING = {
         "clock": "http",
         "method": ("HTTP round-trip to their served reference (vLLM "
                    "pooling on the 4090 window)"),
+    },
+    "cyborg": {
+        "clock": "subprocess",
+        "method": ("one cyborg-clm rollouts subprocess per capped batch "
+                   "(the program sandbox boots once per batch); latency "
+                   "columns characterization-only on a shared box — the "
+                   "bench-162 quarantine law, never a claim"),
+    },
+    "cyborg_plain": {
+        "clock": "subprocess",
+        "method": ("the intact model's picks from the SAME batches the "
+                   "checkpoint rows read — the clean-Gemma reference "
+                   "column, checkpoint-independent; latency "
+                   "columns characterization-only"),
     },
     "gliner": {
         "clock": "subprocess-python",
@@ -936,7 +963,7 @@ LANE_TIMING = {
 # the guard's refusal), point EDITION at it, freeze the outgoing table
 # (the publisher archives it automatically, on BOTH the publish and the
 # --rederive paths), and add a data/changes.json row.
-EDITION = "2026-11-02"
+EDITION = "2026-12-23"
 
 
 def _basis_payload():
@@ -997,6 +1024,16 @@ EDITIONS = {
     # both-tables law); the paired-LB95 fold lives in rethink
     # .benchmarks/082 (pooled +52.78 pp, SIGNIFICANT).
     "2026-11-02": "ecec78302da15a9543639de432d49c41",
+
+    # 2026-12-23 (reflex Issue 148): the cyborg comparison lane joins the
+    # lane set — the published Cyborg-LM replacement checkpoints (Gemma
+    # Model Derivatives, GPL-3.0 engine as an external process) measured
+    # on OUR suites (6 checkpoints x 9 suites, bench 219), plus the
+    # clean-Gemma reference column (cyborg-plain — the intact model's own
+    # picks from the same batches, checkpoint-independent). The
+    # fidelity→utility verdict REPLICATES the paper's no-correlation
+    # finding on our suites. MEASUREMENT-ONLY, adoption fail-closed.
+    "2026-12-23": "998e559619003dc8158a6e74b9a890ce",
 }
 
 
@@ -1929,7 +1966,8 @@ def merge(primary, extras):
             continue
         cells = ([s.get("modelless")] + list((s.get("laya") or {}).values())
                  + [s.get(k) for k in ("clm", "gliner", "bekko",
-                                       "agentjev", "paw", "paw_local",
+                                       "agentjev", "cyborg", "cyborg_plain",
+                                       "paw", "paw_local",
                                        "hybrid", "encoder", "openthai")])
         for cell in cells:
             if isinstance(cell, dict):
@@ -1943,7 +1981,8 @@ def merge(primary, extras):
         for s in p_suites.values():
             cells = ([s.get("modelless")] + list((s.get("laya") or {}).values())
                      + [s.get(k) for k in ("clm", "gliner", "bekko",
-                                           "agentjev", "paw", "paw_local",
+                                           "agentjev", "cyborg", "cyborg_plain",
+                                           "paw", "paw_local",
                                            "hybrid", "encoder", "openthai")])
             for cell in cells:
                 if isinstance(cell, dict):
@@ -2207,6 +2246,27 @@ def merge(primary, extras):
                 updated_lanes["pplx"] = True
             elif epx:
                 skipped_variant_lanes.append(f"pplx@{ehost}")
+            # The cyborg comparison lanes (reflex Issue 148): the published
+            # interpretability-replacement checkpoints + the clean-Gemma
+            # reference column that rides every batch (the engine runs plain
+            # + replaced side by side — checkpoint-independent). The same
+            # carry law: an external artifact measured per-host,
+            # MEASUREMENT-ONLY (Gemma Model Derivatives, adoption
+            # fail-closed), never a teacher, never a product.
+            ecy = s.get("cyborg")
+            if ecy and not device_variant:
+                stamp_cell(ecy, s, emeta)
+                entry["cyborg"] = ecy
+                updated_lanes["cyborg"] = True
+            elif ecy:
+                skipped_variant_lanes.append(f"cyborg@{ehost}")
+            ecp = s.get("cyborg_plain")
+            if ecp and not device_variant:
+                stamp_cell(ecp, s, emeta)
+                entry["cyborg_plain"] = ecp
+                updated_lanes["cyborg_plain"] = True
+            elif ecp:
+                skipped_variant_lanes.append(f"cyborg_plain@{ehost}")
             # The Drex comparison lane (reflex .issues/085): the same
             # carry law — Nace's decision model measured per-host. The
             # 4090 cells are their Python serve.py BF16 CUDA (quotable
@@ -2865,6 +2925,7 @@ def _carry_into(lane, incumbent):
 # the inventory expands it per checkpoint key, because a publish that drops
 # one checkpoint drops published cells even though the class survives.
 LANE_CLASSES = ("modelless", "laya", "clm", "gliner", "bekko", "agentjev",
+                "cyborg", "cyborg_plain",
                 "hybrid", "encoder", "paw", "paw_local", "openthai", "clef",
                 "pplx", "drex", "mammoth")
 
@@ -3352,6 +3413,8 @@ def finalize(d):
                 + ([host_lanes["clm"]] if host_lanes.get("clm") else [])
                 + ([host_lanes["gliner"]] if host_lanes.get("gliner") else [])
                 + ([host_lanes["bekko"]] if host_lanes.get("bekko") else [])
+                + ([host_lanes["cyborg"]] if host_lanes.get("cyborg") else [])
+                + ([host_lanes["cyborg_plain"]] if host_lanes.get("cyborg_plain") else [])
                 + ([host_lanes["agentjev"]] if host_lanes.get("agentjev")
                    else [])
                 + ([host_lanes["hybrid"]] if host_lanes.get("hybrid")
