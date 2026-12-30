@@ -396,6 +396,13 @@ npx wrangler deploy          # static assets; the reflex.riir.ai custom domain
 npx wrangler dev             # local preview
 ```
 
+Manual deploys go through the touch-deploy lane (`cf-deploy-reflex`, sealed
+on m3 — the same `7e11517c…` account family as rethink): clean detached
+worktree of `origin/main`, the bench/home smokes + `check_lane_pairing.py`
++ `check_lane_surfaces.py` green first, then the Touch. Last PROVEN:
+`2370720` -> version `85deabeb` 2026-12-30 (the i078 typed cell 0.7605),
+live byte-verified. Record: the riir-deployer touch-deploy credentials row.
+
 No secrets, no bindings, no KV — the worker serves files and nothing else.
 
 ## Theme
