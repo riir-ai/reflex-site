@@ -93,8 +93,8 @@
       "date_utc": "2026-09-28T16:27:36Z"
      },
      "encoder": {
-      "git_sha": "486e277",
-      "date_utc": "2026-11-16T08:35:17Z"
+      "git_sha": "2f84f54",
+      "date_utc": "2026-12-30T08:32:55Z"
      },
      "bekko": {
       "git_sha": "e8328de",
@@ -2854,24 +2854,26 @@
    },
    "encoder": {
     "lane": "Rethink",
-    "model": "ENC-typed_encoder_v2 (laya-typed encoder + NLEH v2 per-option head)",
+    "model": "ENC-typed_encoder_v3 (laya-typed encoder + NLEH v2 per-option head)",
     "hard": {
      "n": 2000,
-     "accuracy": 0.755,
-     "macro_f1": 0.7445330507017898,
+     "accuracy": 0.7605,
+     "macro_f1": 0.7488376276318152,
      "jdi_chance": 0.2925,
-     "jdi_skill": 0.6537102473498233,
-     "ece": 0.05995282201096416,
-     "mean_confidence": 0.7145579666681587,
-     "acc_at_50_coverage": 0.852
+     "jdi_skill": 0.6614840989399293,
+     "ece": 0.14061302722641267,
+     "mean_confidence": 0.6327656035309192,
+     "acc_at_50_coverage": 0.901
     },
     "consult_rate": 1.0,
     "latency_scope": "arm-only",
     "latency_rows": "questions",
-    "latency_p50_ms": 47.335,
-    "latency_p99_ms": 74.193,
+    "latency_p50_ms": 21.69,
+    "latency_p99_ms": 154.255,
     "serves": "\u2717 (encoder class refused at serve \u2014 the incumbent arm serves)",
-    "gate": "acc 0.7550 (1510/2000 question rows) \u00b7 paired vs the incumbent arm (H2(\u03b2=0.5,nmin=2,\u03c4=2)): mean +0.1075 \u00b7 LB95 +0.0862 \u00b7 per-row p50 47.335 ms (metal device, laya-typed). Serve REFUSED (014 class-wide latency class); record-only cell, seated per the owner call 2026-10-01.",
+    "gate": "acc 0.7605 (1521/2000 question rows) \u00b7 paired vs the incumbent arm (H2(\u03b2=0.5,nmin=2,\u03c4=2)): mean +0.1130 \u00b7 LB95 +0.0918 \u00b7 perm-probe: EXCLUDED (non-Choice question kind \u2014 the choice-only permutation predicate does not apply; presentation order is the semantics) \u00b7 per-row p50 21.690 ms (metal device, laya-typed). Serve REFUSED (014 class-wide latency class); record-only cell, seated per the owner call 2026-10-01.",
+    "head_blake3": "4ae362c73411c1c086be430995364f0918df10d9406dfbce978a70de58e1febe",
+    "perm_probe": "perm-probe: EXCLUDED (non-Choice question kind \u2014 the choice-only permutation predicate does not apply; presentation order is the semantics)",
     "device": "metal",
     "head_kind": "v2 per-option",
     "ckpt": "typed",
@@ -2880,8 +2882,8 @@
     "cases_digest": "fnv1a64-6e37760ee2a5b6c9",
     "latency_quotable": true,
     "source_run": {
-     "git_sha": "e493c56",
-     "date_utc": "2026-10-07T01:37:41Z"
+     "git_sha": "2f84f54",
+     "date_utc": "2026-12-30T08:32:55Z"
     }
    },
    "bekko": {
@@ -20098,17 +20100,17 @@
       "record_acc": 0.801724
      },
      "typed_decisions": {
-      "acc": 0.755,
-      "cc": 0.641026
+      "acc": 0.7605,
+      "cc": 0.649084
      }
     },
     "areas": {
      "language": 0.900608,
      "sentiment": 0.635166,
      "reasoning": 0.748449,
-     "decisions": 0.641026
+     "decisions": 0.649084
     },
-    "index": 0.731312,
+    "index": 0.733327,
     "coverage": {
      "suites": 6,
      "of": 8
@@ -20911,7 +20913,7 @@
     "clock": "in-process",
     "method": "Rust in-process GPU encode+head forward (Metal on the m3 hosts; the cell's `device` field names it)",
     "suites": 8,
-    "p50_geomean_ms": 23.6778,
+    "p50_geomean_ms": 18.2544,
     "n_used": 3,
     "n_unquotable": 0,
     "n_unjudged": 5,
@@ -21295,12 +21297,12 @@
      {
       "lane": "encoder",
       "display": "Rethink",
-      "model": "ENC-typed_encoder_v2 (laya-typed encoder + NLEH v2 per-option head)",
+      "model": "ENC-typed_encoder_v3 (laya-typed encoder + NLEH v2 per-option head)",
       "n": 2000,
-      "accuracy": 0.755,
-      "macro_f1": 0.7445330507017898,
+      "accuracy": 0.7605,
+      "macro_f1": 0.7488376276318152,
       "jdi_chance": 0.2925,
-      "jdi_skill": 0.6537102473498233,
+      "jdi_skill": 0.6614840989399293,
       "serves": "\u2717 (encoder class refused at serve \u2014 the incumbent arm serves)",
       "record_only": true
      },
